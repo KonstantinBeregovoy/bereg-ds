@@ -130,14 +130,21 @@ describe('Light theme', () => {
   });
   it('keeps text contrast 7:1 and interactive borders 3:1 in both themes', () => {
     for (const t of [dark, light]) for (const [fg, bg] of [['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['accent', 'bg'],
-      ['accent', 'surface'], ['highlight', 'bg'], ['accent-ink', 'accent'], ['accent-ink', 'highlight'], ['danger', 'bg'], ['danger', 'surface']]) {
+      ['accent', 'surface'], ['highlight', 'bg'], ['accent-ink', 'accent'], ['accent-ink', 'highlight'], ['danger', 'bg'], ['danger', 'surface'],
+      ['success', 'bg'], ['success', 'surface'], ['success-ink', 'success']]) {
       expect(ratio(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(7);
     }
     for (const t of [dark, light]) {
-      for (const ui of ['line-strong', 'focus', 'accent', 'highlight', 'danger']) {
+      for (const ui of ['line-strong', 'line-hover', 'focus', 'accent', 'highlight', 'danger', 'success']) {
         expect(ratio(t[ui], t.bg), `${ui} vs bg`).toBeGreaterThanOrEqual(3);
         expect(ratio(t[ui], t.surface), `${ui} vs surface`).toBeGreaterThanOrEqual(3);
       }
+    }
+  });
+  it('keeps decorative lines visible: --line at least 1.35:1 on bg and surface in both themes (dark: 1.47 and 1.4)', () => {
+    for (const t of [dark, light]) {
+      expect(ratio(t.line, t.bg), 'line vs bg').toBeGreaterThanOrEqual(1.35);
+      expect(ratio(t.line, t.surface), 'line vs surface').toBeGreaterThanOrEqual(1.35);
     }
   });
   it('keeps 7:1 on translucent backgrounds (hover, selection, header)', () => {

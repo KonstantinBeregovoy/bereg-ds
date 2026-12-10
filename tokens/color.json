@@ -40,7 +40,7 @@
           "css": "line"
         }
       },
-      "$description": "Decorative lines only (1.47:1 on bg)."
+      "$description": "Decorative lines only (1.47:1 on bg, 1.4:1 on surface)."
     },
     "line-strong": {
       "$value": "{primitive.color.navy.500}",
@@ -57,7 +57,8 @@
         "bds": {
           "css": "line-hover"
         }
-      }
+      },
+      "$description": "Card border on hover. Amber on purpose: hover is amber in the system (primary button, current filter), focus is blue. Dark #7e6d56: 3.8:1 on bg, 3.6:1 on surface. Light #a37a45: 3.6:1 on bg, 3.9:1 on surface."
     },
     "accent": {
       "$value": "{primitive.color.blue.300}",
@@ -101,6 +102,24 @@
         }
       },
       "$description": "Errors: error text and the border of an invalid field. >=7:1 on bg and surface."
+    },
+    "success": {
+      "$value": "{primitive.color.green.300}",
+      "$extensions": {
+        "bds": {
+          "css": "success"
+        }
+      },
+      "$description": "Success, done, correct: text, icons, borders, dots, fills. Pair of --danger. Dark #5fd39a: 10.1:1 on bg, 9.6:1 on surface. Light #135f35: 7.3:1 on bg, 7.7:1 on surface."
+    },
+    "success-ink": {
+      "$value": "{primitive.color.navy.950}",
+      "$extensions": {
+        "bds": {
+          "css": "success-ink"
+        }
+      },
+      "$description": "Text and icons on a --success fill (a number in a done step). Dark navy on #5fd39a: 10.3:1. Light white on #135f35: 7.7:1."
     },
     "focus": {
       "$value": "{primitive.color.blue.300}",

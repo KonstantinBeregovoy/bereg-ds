@@ -35,6 +35,14 @@
           }
         }
       },
+      "green-800": {
+        "$value": "#135f35",
+        "$extensions": {
+          "bds": {
+            "css": "prim-light-green-800"
+          }
+        }
+      },
       "red-800": {
         "$value": "#9b1c1c",
         "$extensions": {
@@ -44,7 +52,7 @@
         }
       },
       "line": {
-        "$value": "#d5deea",
+        "$value": "#c2cfdf",
         "$extensions": {
           "bds": {
             "css": "prim-light-line"
@@ -60,7 +68,7 @@
         }
       },
       "mix-amber-line": {
-        "$value": "#c19a6b",
+        "$value": "#a37a45",
         "$extensions": {
           "bds": {
             "css": "prim-light-mix-amber-line"

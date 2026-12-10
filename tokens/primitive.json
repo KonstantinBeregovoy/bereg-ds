@@ -83,6 +83,16 @@
           }
         }
       },
+      "green": {
+        "300": {
+          "$value": "#5fd39a",
+          "$extensions": {
+            "bds": {
+              "css": "prim-green-300"
+            }
+          }
+        }
+      },
       "red": {
         "300": {
           "$value": "#ff9e9e",

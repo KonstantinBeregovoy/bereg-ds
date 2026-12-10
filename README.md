@@ -212,9 +212,13 @@ The source tokens (W3C DTCG format) are in `tokens/*.json`, the light theme in `
 3. **Units.** Font sizes and spacing in rem, line height without units, letter spacing in em, strokes in px,
    breakpoints in em in media queries (`40em`, `47.5em`). The `--bp-sm`/`--bp-md` tokens (640/760px) are for reference:
    CSS variables do not work in media queries.
-4. **Accessibility.** Text contrast 7:1 or more (errors: `--danger`, 7:1 or more too). Interactive borders use `--line-strong` (3:1 or more),
+4. **Accessibility.** Text contrast 7:1 or more (status colors `--danger` and `--success` too, and `--success-ink` on a `--success` fill). Interactive borders use `--line-strong` (3:1 or more),
    `--line` is decorative only. Visible focus on every interactive element. Links are underlined.
    Respects `prefers-reduced-motion` and `forced-colors`.
+   Status: `--danger` for errors, `--success` for done and correct; one color each, used for text, icons, borders and
+   fills (with `--success-ink` on a fill). Lines: `--line` is decorative (cards, dividers, about 1.5:1 in both themes),
+   `--line-strong` borders interactive elements (3:1), `--line-hover` is the amber card border on hover (3:1; hover is
+   amber in the system, focus is blue).
 5. **Dark by default.** The light theme is an optional file with the same token names.
 6. **HDR is an optional accent**, not a default.
 7. **Exceptions belong to the project.** A special case lives in that project's CSS, not in the system.

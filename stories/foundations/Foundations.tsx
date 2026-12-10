@@ -11,7 +11,8 @@ const pairs: Array<[string, string, string?]> = [
   ['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['accent', 'bg'], ['accent', 'surface'],
   ['highlight', 'bg'], ['accent-ink', 'accent'], ['accent-ink', 'highlight'],
   ['danger', 'bg'], ['danger', 'surface'],
-  ['line-strong', 'bg', 'borders, 3:1'], ['line-strong', 'surface', 'borders, 3:1'], ['line', 'bg', 'decorative only'],
+  ['success', 'bg'], ['success', 'surface'], ['success-ink', 'success'],
+  ['line-strong', 'bg', 'borders, 3:1'], ['line-strong', 'surface', 'borders, 3:1'], ['line-hover', 'bg', 'card hover, 3:1'], ['line-hover', 'surface', 'card hover, 3:1'], ['line', 'bg', 'decorative only'], ['line', 'surface', 'decorative only'],
 ];
 
 const themes = { dark: tokens.color, light: tokensLight.color } as Record<'dark' | 'light', Record<string, string>>;
