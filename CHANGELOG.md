@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org/):
 a breaking change to a token name, a class name or a component prop is a major version.
 
+## 1.5.0 (2026-12-10)
+
+From the review in the Anatomy 3D project (both themes). New tokens, so a minor version.
+
+- New `--success`: done, correct, passed. One color for text, icons, borders, dots and fills, the pair of `--danger`.
+  Dark #5fd39a: 10.1:1 on `--bg`, 9.6:1 on `--surface`. Light #135f35: 7.3:1 and 7.7:1. Primitives `--prim-green-300`,
+  `--prim-light-green-800`.
+- New `--success-ink`: text and icons on a `--success` fill (a number in a done step). Dark navy #06101d on #5fd39a:
+  10.3:1. Light white on #135f35: 7.7:1.
+- Light theme, visible change: `--line` #d5deea → #c2cfdf (1.27 → 1.5:1 on `--bg`, 1.36 → 1.6:1 on `--surface`), as in
+  the dark theme; cards and dividers no longer fade into the background. Still decorative.
+- Light theme, visible change: `--line-hover` #c19a6b → #a37a45 (2.4 → 3.6:1 on `--bg`, 3.9:1 on `--surface`). It stays
+  amber on purpose: hover is amber in the system, focus is blue, so hover and focus on a card differ by color, not only
+  by thickness. The dark theme is unchanged (3.8:1).
+- Contrast tests: `--success`, `--success-ink` on `--success`, `--line-hover` 3:1, `--line` at least 1.35:1; contrast
+  table in Storybook. Contrast values are in the token descriptions.
+
 ## 1.4.2 (2026-11-27)
 
 Fixes after moving glow.bereg.dev to 1.4.1. No class, token or prop renamed or removed.

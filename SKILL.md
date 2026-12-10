@@ -39,7 +39,8 @@ Without React, use the same CSS classes in HTML (see README.md).
    Facts, Timeline, PostList, Subhead, SiteHeader, SiteFooter, Wrap; forms: Field, TextInput, Range, ColorField,
    Dropzone; CodeBlock. Do not restyle them per page.
 2. **Tokens only.** Colors: `var(--bg)`, `--surface`, `--text`, `--muted`, `--line`, `--line-strong`, `--accent`,
-   `--accent-ink`, `--highlight`, `--focus`, `--danger` (errors only). Never hard-code hex colors or primitives (`--prim-*`).
+   `--accent-ink`, `--highlight`, `--focus`, `--danger` (errors only), `--success` (done, correct; text, icons,
+   borders, fills) with `--success-ink` for text on a `--success` fill. Never hard-code hex colors or primitives (`--prim-*`).
 3. **Scale of 4.** Spacing, gaps and radii only from `--space-1` (4px) … `--space-16` (64px: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16)
    and `--radius-sm|md|lg`.
    No 6px, 10px, 14px. Strokes `--border-thin|medium|thick` in px.
