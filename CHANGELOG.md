@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org/):
 a breaking change to a token name, a class name or a component prop is a major version.
 
+## 1.6.0 (2026-12-13)
+
+New component, so a minor version. No class, token or prop renamed or removed. No new tokens.
+
+- New `Carousel` (React) and `.carousel-*` classes, after the WAI-ARIA APG carousel pattern. The prototype was made in
+  Magic Patterns and rewritten on the existing tokens and components (`.btn-secondary.btn-sm` for every button).
+- Region named by its visible label, slides as groups "2 of 6", Previous / Next wrap from the last position to the
+  first, slides out of view are `inert`, a visually hidden status after each change.
+- `slidesPerView` (fewer slides in a narrow container, `minSlideWidth` 15rem), optional numbered `picker`
+  (`aria-current`), optional `autoplay` with a Pause / Play button first: pauses on hover, stops on keyboard focus, not
+  started with reduced motion, status silent while rotating. Swipe on touch screens. All texts can be translated (`labels`).
+- Forced colors: the current picker button is `Highlight`, the progress line is hidden.
+- Storybook: Components / Carousel (default, three per view, picker, autoplay, narrow container, keyboard). Tests: 8.
+
 ## 1.5.0 (2026-12-10)
 
 From the review in the Anatomy 3D project (both themes). New tokens, so a minor version.
