@@ -1,4 +1,4 @@
-import { cloneElement, useId, useRef, useState } from 'react';
+import { Children, cloneElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -539,5 +539,219 @@ export function CodeBlock({ label, code, copyLabel = 'Copy', copiedMessage = 'Co
       <pre tabIndex={0} role="region" aria-label={`${label} code`}><code>{code}</code></pre>
       <span className="visually-hidden" role="status">{status}</span>
     </figure>
+  );
+}
+
+/* ---------- Carousel ---------- */
+
+export type CarouselLabels = {
+  /** Previous / Next buttons (visually hidden text, the buttons show arrows). */
+  previous: string;
+  next: string;
+  /** Rotation button: visible "Pause" / "Play", then the hidden `rotation` text: "Pause slide show". */
+  pause: string;
+  play: string;
+  rotation: string;
+  /** Name of the slide picker list and the hidden word before each number: "Slide 03". */
+  picker: string;
+  pickerItem: string;
+  /** Name of each slide: "3 of 8". */
+  slide: (n: number, count: number) => string;
+  /** Status read after a change: "Slide 3 of 8", "Slides 3 to 5 of 8". */
+  status: (first: number, last: number, count: number) => string;
+};
+const carouselLabels: CarouselLabels = {
+  previous: 'Previous slide',
+  next: 'Next slide',
+  pause: 'Pause',
+  play: 'Play',
+  rotation: 'slide show',
+  picker: 'Choose slide',
+  pickerItem: 'Slide',
+  slide: (n, count) => `${n} of ${count}`,
+  status: (first, last, count) => (first === last ? `Slide ${first} of ${count}` : `Slides ${first} to ${last} of ${count}`),
+};
+
+export type CarouselProps = {
+  /** Visible label and the accessible name of the carousel region. */
+  label: string;
+  /** One child per slide. */
+  children: ReactNode;
+  /** Slides visible at once. Default 1. */
+  slidesPerView?: number;
+  /** Narrowest slide, in rem (default 15, as .grid). A narrow container shows fewer slides, down to 1. */
+  minSlideWidth?: number;
+  /** Numbered buttons to jump to a position. */
+  picker?: boolean;
+  /** Automatic rotation with a Pause / Play button. Not started when the reader prefers reduced motion. */
+  autoplay?: boolean;
+  /** Milliseconds per position while rotating. Default 5000. */
+  interval?: number;
+  /** Texts for other languages. */
+  labels?: Partial<CarouselLabels>;
+  className?: string;
+};
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function CarouselIcon({ name }: { name: 'previous' | 'next' | 'pause' | 'play' }) {
+  const shape = {
+    previous: <polyline points="10 3 5 8 10 13" />,
+    next: <polyline points="6 3 11 8 6 13" />,
+    pause: <><line x1="5.5" y1="3" x2="5.5" y2="13" /><line x1="10.5" y1="3" x2="10.5" y2="13" /></>,
+    play: <polygon points="5 3 13 8 5 13" />,
+  }[name];
+  return (
+    <svg className="carousel-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden="true" focusable="false">
+      {shape}
+    </svg>
+  );
+}
+
+/** Carousel after the WAI-ARIA APG pattern: a labelled region (aria-roledescription "carousel"), slides as groups
+ *  ("slide", "3 of 8"), Previous / Next that wrap from the last position to the first, an optional numbered picker and
+ *  optional autoplay. Autoplay: the Pause / Play button comes first; rotation pauses while the pointer is over the
+ *  carousel, stops when keyboard focus enters it and restarts only from the button. Slides out of view are inert. */
+export function Carousel({
+  label, children, slidesPerView = 1, minSlideWidth = 15, picker = false, autoplay = false, interval = 5000, labels, className,
+}: CarouselProps) {
+  const t = { ...carouselLabels, ...labels };
+  const slides = Children.toArray(children);
+  const count = slides.length;
+  const labelId = useId();
+  const trackId = useId();
+  const viewport = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const pointerDown = useRef(false);
+  const swipeX = useRef<number | null>(null);
+
+  // Slides that fit: no more than slidesPerView, no narrower than minSlideWidth.
+  const [fit, setFit] = useState(slidesPerView);
+  useEffect(() => {
+    // The track: the viewport's content box, without the padding that holds the focus ring.
+    const el = viewport.current?.firstElementChild;
+    if (!el || typeof ResizeObserver === 'undefined') { setFit(slidesPerView); return; }
+    const measure = (width: number) => {
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      setFit(Math.max(1, Math.min(slidesPerView, Math.floor((width + gap) / (minSlideWidth * rem + gap)))));
+    };
+    measure(el.getBoundingClientRect().width);
+    const ro = new ResizeObserver(([entry]) => measure(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [slidesPerView, minSlideWidth]);
+  const perView = Math.max(1, Math.min(fit, count));
+  const positions = Math.max(1, count - perView + 1);
+
+  const [index, setIndex] = useState(0);
+  const current = Math.min(index, positions - 1);
+  const goTo = useCallback((i: number) => setIndex(((i % positions) + positions) % positions), [positions]);
+  const next = () => goTo(current + 1);
+  const prev = () => goTo(current - 1);
+
+  const [playing, setPlaying] = useState(() => autoplay && !prefersReducedMotion());
+  const [hover, setHover] = useState(false);
+  const running = autoplay && playing && !hover;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => goTo(current + 1), interval);
+    return () => clearTimeout(timer);
+  }, [running, current, interval, goTo]);
+
+  // Out-of-view slides: inert (not focusable, not read). Set on the element so it works in React 18 and 19.
+  useEffect(() => {
+    slideRefs.current.forEach((el, i) => el?.toggleAttribute('inert', i < current || i >= current + perView));
+  }, [current, perView, count]);
+
+  const first = current + 1;
+  const last = Math.min(current + perView, count);
+  const counter = first === last ? `${pad2(first)} / ${pad2(count)}` : `${pad2(first)}–${pad2(last)} / ${pad2(count)}`;
+  const style = { '--carousel-per-view': perView, '--carousel-index': current, '--carousel-interval': `${interval}ms` } as CSSProperties;
+
+  return (
+    <section
+      className={cx('carousel', className)}
+      aria-roledescription="carousel"
+      aria-labelledby={labelId}
+      style={style}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onPointerDownCapture={() => {
+        // Focus from a click follows pointerdown in the same task; clear the flag right after.
+        pointerDown.current = true;
+        setTimeout(() => { pointerDown.current = false; }, 0);
+      }}
+      onFocus={(e) => {
+        // Keyboard focus entering from outside stops rotation (APG). A click is covered by the hover pause.
+        const from = e.relatedTarget as Node | null;
+        if (!pointerDown.current && !(from && e.currentTarget.contains(from))) setPlaying(false);
+        pointerDown.current = false;
+      }}
+    >
+      <div className="carousel-bar">
+        {autoplay && (
+          <Button variant="secondary" size="sm" onClick={() => setPlaying((p) => !p)}>
+            <CarouselIcon name={playing ? 'pause' : 'play'} />
+            {playing ? t.pause : t.play}{' '}<span className="visually-hidden">{t.rotation}</span>
+          </Button>
+        )}
+        <span id={labelId} className="carousel-label">{label}</span>
+        <span className="carousel-counter" aria-hidden="true">{counter}</span>
+        <div className="carousel-nav">
+          <Button variant="secondary" size="sm" aria-controls={trackId} onClick={prev}>
+            <CarouselIcon name="previous" /><span className="visually-hidden">{t.previous}</span>
+          </Button>
+          <Button variant="secondary" size="sm" aria-controls={trackId} onClick={next}>
+            <CarouselIcon name="next" /><span className="visually-hidden">{t.next}</span>
+          </Button>
+        </div>
+      </div>
+      {autoplay && (
+        <div className="carousel-progress" aria-hidden="true">
+          {running && <span key={current} className="carousel-progress-fill" />}
+        </div>
+      )}
+      <div
+        ref={viewport}
+        className="carousel-viewport"
+        onPointerDown={(e) => { swipeX.current = e.clientX; }}
+        onPointerUp={(e) => {
+          if (swipeX.current === null) return;
+          const dx = e.clientX - swipeX.current;
+          swipeX.current = null;
+          if (dx < -40) next();
+          if (dx > 40) prev();
+        }}
+      >
+        <div id={trackId} className="carousel-track">
+          {slides.map((slide, i) => (
+            <div
+              key={i}
+              ref={(el) => { slideRefs.current[i] = el; }}
+              className="carousel-slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={t.slide(i + 1, count)}
+            >
+              {slide}
+            </div>
+          ))}
+        </div>
+      </div>
+      {picker && positions > 1 && (
+        <ul className="carousel-picker" aria-label={t.picker}>
+          {Array.from({ length: positions }, (_, i) => (
+            <li key={i}>
+              <Button variant="secondary" size="sm" aria-controls={trackId} aria-current={i === current ? 'true' : undefined} onClick={() => goTo(i)}>
+                <span className="visually-hidden">{t.pickerItem}</span>{' '}{pad2(i + 1)}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <span className="visually-hidden" aria-live={running ? 'off' : 'polite'} aria-atomic="true">{t.status(first, last, count)}</span>
+    </section>
   );
 }

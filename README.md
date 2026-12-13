@@ -186,6 +186,35 @@ The same with CSS only: `.field`, `.field-label`, `.field-hint`, `.field-error`,
 `.code-block-label`, `.code-block-copy`, `.btn-sm`, `.btn[aria-pressed="true"]`, `.tag-button`, `.tag-removable`, `.tag-remove`,
 `.site-header-sticky`, and `.visually-hidden` (in `base.css`). Examples: [Storybook](https://ds.bereg.dev).
 
+## Carousel (1.6.0)
+
+```tsx
+import { Card, Carousel } from 'bereg-ds/react';
+
+<Carousel label="Projects" slidesPerView={3} picker>
+  {projects.map((p) => <Card key={p.slug} title={p.title} href={p.url}>{p.text}</Card>)}
+</Carousel>
+```
+
+- Follows the [WAI-ARIA APG carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/): a region named by
+  the visible `label` (`aria-roledescription="carousel"`), each slide a group "slide" named "2 of 6". Previous / Next
+  (hidden text "Previous slide", "Next slide") wrap from the last position to the first. Slides out of view are `inert`:
+  out of the tab order and not read. A visually hidden status ("Slide 2 of 6") is read after a change.
+- `slidesPerView` (default 1): slides visible at once; the buttons move by one slide. A container narrower than
+  `minSlideWidth` (rem, default 15, as `.grid`) per slide shows fewer, down to 1.
+- `picker`: numbered small buttons under the slides; the current one has `aria-current="true"` (accent fill).
+- `autoplay` (off by default), `interval` (ms, default 5000): a Pause / Play button comes first. Rotation pauses while
+  the pointer is over the carousel, stops when keyboard focus enters it and restarts only from the button; the status is
+  silent (`aria-live="off"`) while it rotates. It does not start when the reader prefers reduced motion; then the
+  progress line is hidden too.
+- Swipe left or right on touch screens. Texts for other languages: `labels={{ next: '…', slide: (n, count) => '…' }}`.
+- A Card in a slide fills its height; the viewport keeps room for the 3px focus ring.
+
+With CSS only: `.carousel`, `.carousel-bar`, `.carousel-label`, `.carousel-counter`, `.carousel-nav`, `.carousel-icon`,
+`.carousel-progress`, `.carousel-progress-fill`, `.carousel-viewport`, `.carousel-track`, `.carousel-slide`,
+`.carousel-picker`. The track moves by `--carousel-index` with `--carousel-per-view` set on `.carousel`; the behaviour
+(buttons, `inert`, status, autoplay) needs a script, so the React component is the reference.
+
 ## Sticky header (optional)
 
 `<SiteHeader sticky …/>` or `<header class="site-header site-header-sticky">` keeps the header on top while the page scrolls.

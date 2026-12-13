@@ -143,6 +143,52 @@
 .code-block-copy > * { grid-area: 1 / 1; }
 .code-block-copy > :not([data-active]) { visibility: hidden; }
 
+/* ---------- Carousel ---------- */
+/* WAI-ARIA APG carousel: a labelled region, Previous / Next (wrap from the last position to the first), an optional
+   numbered slide picker and optional autoplay with a Pause / Play button before the slides. Slides sit in one row; the
+   track moves by --carousel-index. Hidden slides get the inert attribute from the script, so they keep their place in
+   the row but are out of the tab order and the accessibility tree. Behaviour needs JS (the React Carousel). */
+.carousel {
+  --carousel-per-view: 1; --carousel-index: 0; --carousel-gap: var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
+}
+.carousel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
+.carousel-label {
+  flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: var(--mono); font-size: var(--font-size-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--muted);
+}
+.carousel-counter { flex: none; font-family: var(--mono); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.carousel-nav { display: flex; flex: none; gap: var(--space-2); }
+.carousel-icon { display: block; inline-size: 1rem; block-size: 1rem; }
+/* Icon buttons: square, same height as a small button with text. */
+.carousel-nav .btn { padding-inline: var(--space-1); }
+/* Autoplay progress: a decorative line that fills over the interval. Hidden when motion is reduced. */
+.carousel-progress { position: relative; block-size: var(--border-thin); overflow: hidden; background: var(--line); }
+.carousel-progress-fill {
+  position: absolute; inset: 0; background: var(--accent); transform-origin: left center; transform: scaleX(0);
+  animation: carousel-progress var(--carousel-interval, 5000ms) linear forwards;
+}
+
+@keyframes carousel-progress { to { transform: scaleX(1); } }
+/* Padding 8 (with a negative margin, so slides line up with the bar) (negative only at the sides) keeps the 3px + 3px focus ring of a card inside
+   the clipped area. The gap is wider than the padding, so the next slide does not peek in. */
+.carousel-viewport { overflow: hidden; touch-action: pan-y; padding: var(--space-2); margin-inline: calc(-1 * var(--space-2)); }
+.carousel-track {
+  --carousel-slide: calc((100% - (var(--carousel-per-view) - 1) * var(--carousel-gap)) / var(--carousel-per-view));
+  display: flex; align-items: stretch; gap: var(--carousel-gap);
+  transform: translateX(calc(var(--carousel-index) * -1 * (var(--carousel-slide) + var(--carousel-gap))));
+  transition: transform var(--duration-base) var(--ease);
+}
+.carousel-slide { flex: 0 0 var(--carousel-slide); min-width: 0; display: flex; flex-direction: column; }
+/* A Card inside a slide fills its height. */
+.carousel-slide > .card { flex: 1 1 auto; }
+.carousel-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.carousel-picker .btn { min-inline-size: 2rem; font-variant-numeric: tabular-nums; }
+.carousel-picker .btn[aria-current='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .carousel-progress { display: none; }
+}
+
 /* ---------- Grid layouts ---------- */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--space-6); }
 .grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(13.75rem, 100%), 1fr)); }
@@ -323,6 +369,8 @@
 @media (forced-colors: active) {
   .card::before, .quote::before, .section-head::after { display: none; }
   .btn-primary, .filter-tab[aria-current='true'], .filter-tab[aria-current='page'] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .carousel-progress { display: none; }
+  .carousel-picker .btn[aria-current='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .btn[aria-pressed='true'], .tag-button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .input, .color-field input[type='color'], .dropzone, .tag-button, .tag-removable { border-color: ButtonText; }
   /* box-shadow is dropped in forced colors: mark the invalid field with a dashed border instead. */

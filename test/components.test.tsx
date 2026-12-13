@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import {
-  BookPromo, Button, Card, CodeBlock, ColorField, Dropzone, Facts, Field, FilterTabs, Link, NavLink, PostList, Quote, Range,
+  BookPromo, Button, Card, Carousel, CodeBlock, ColorField, Dropzone, Facts, Field, FilterTabs, Link, NavLink, PostList, Quote, Range,
   Section, Sections, SiteFooter, SiteHeader, Tag, Tags, TextInput, Timeline,
 } from '../src/react';
 
@@ -496,5 +496,103 @@ describe('1.4.0 CSS', () => {
     const tokens = read('../dist/css/tokens.css');
     expect(tokens).toMatch(/--space-10:\s*2\.5rem/);
     expect(tokens).toMatch(/--space-12:\s*3rem/);
+  });
+});
+
+describe('Carousel', () => {
+  const slides = ['One', 'Two', 'Three', 'Four'].map((s) => <p key={s}>{s}</p>);
+  const group = (name: string) => screen.getByRole('group', { name });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('is a labelled carousel region with slides "n of count"', () => {
+    render(<Carousel label="Projects">{slides}</Carousel>);
+    const region = screen.getByRole('region', { name: 'Projects' });
+    expect(region).toHaveClass('carousel');
+    expect(region).toHaveAttribute('aria-roledescription', 'carousel');
+    expect(group('1 of 4')).toHaveAttribute('aria-roledescription', 'slide');
+    expect(group('1 of 4')).not.toHaveAttribute('inert');
+    expect(group('2 of 4')).toHaveAttribute('inert');
+  });
+
+  it('Next and Previous wrap around; the status says where we are', () => {
+    render(<Carousel label="Projects">{slides}</Carousel>);
+    const next = screen.getByRole('button', { name: 'Next slide' });
+    const prev = screen.getByRole('button', { name: 'Previous slide' });
+    fireEvent.click(prev);
+    expect(group('4 of 4')).not.toHaveAttribute('inert');
+    expect(screen.getByText('Slide 4 of 4')).toHaveAttribute('aria-live', 'polite');
+    fireEvent.click(next);
+    expect(group('1 of 4')).not.toHaveAttribute('inert');
+    expect(next).toHaveAttribute('aria-controls', group('1 of 4').parentElement!.id);
+  });
+
+  it('shows several slides per view and moves by one', () => {
+    const { container } = render(<Carousel label="Projects" slidesPerView={3}>{slides}</Carousel>);
+    expect(group('3 of 4')).not.toHaveAttribute('inert');
+    expect(group('4 of 4')).toHaveAttribute('inert');
+    expect(container.querySelector('.carousel-counter')).toHaveTextContent('01–03 / 04');
+    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    expect(group('1 of 4')).toHaveAttribute('inert');
+    expect(group('4 of 4')).not.toHaveAttribute('inert');
+    expect(screen.getByText('Slides 2 to 4 of 4')).toBeInTheDocument();
+    // Two positions only: Next from the last one goes back to the first.
+    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    expect(group('1 of 4')).not.toHaveAttribute('inert');
+  });
+
+  it('picker marks the current position with aria-current', () => {
+    render(<Carousel label="Projects" picker>{slides}</Carousel>);
+    const list = screen.getByRole('list', { name: 'Choose slide' });
+    expect(list).toHaveClass('carousel-picker');
+    fireEvent.click(screen.getByRole('button', { name: 'Slide 03' }));
+    expect(screen.getByRole('button', { name: 'Slide 03' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: 'Slide 01' })).not.toHaveAttribute('aria-current');
+    expect(group('3 of 4')).not.toHaveAttribute('inert');
+  });
+
+  it('autoplay rotates, pauses under the pointer, and the Pause button comes first', () => {
+    vi.useFakeTimers();
+    const { container } = render(<Carousel label="Projects" autoplay interval={1000}>{slides}</Carousel>);
+    const region = screen.getByRole('region', { name: 'Projects' });
+    const buttons = within(region).getAllByRole('button');
+    expect(buttons[0]).toHaveAccessibleName('Pause slide show');
+    expect(container.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'off');
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(group('2 of 4')).not.toHaveAttribute('inert');
+    fireEvent.mouseEnter(region);
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(group('2 of 4')).not.toHaveAttribute('inert');
+    fireEvent.mouseLeave(region);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(group('3 of 4')).not.toHaveAttribute('inert');
+    fireEvent.click(buttons[0]);
+    expect(buttons[0]).toHaveAccessibleName('Play slide show');
+    expect(container.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'polite');
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(group('3 of 4')).not.toHaveAttribute('inert');
+  });
+
+  it('keyboard focus entering the carousel stops autoplay', () => {
+    vi.useFakeTimers();
+    render(<Carousel label="Projects" autoplay interval={1000}>{slides}</Carousel>);
+    fireEvent.focus(screen.getByRole('button', { name: 'Next slide' }));
+    expect(screen.getByRole('button', { name: 'Play slide show' })).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(group('1 of 4')).not.toHaveAttribute('inert');
+  });
+
+  it('autoplay does not start when the reader prefers reduced motion', () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q })) as unknown as typeof window.matchMedia;
+    try {
+      render(<Carousel label="Projects" autoplay>{slides}</Carousel>);
+      expect(screen.getByRole('button', { name: 'Play slide show' })).toBeInTheDocument();
+    } finally { window.matchMedia = original; }
+  });
+
+  it('texts can be translated', () => {
+    render(<Carousel label="Проекты" labels={{ next: 'Следующий слайд', slide: (n, c) => `${n} из ${c}` }}>{slides}</Carousel>);
+    expect(screen.getByRole('button', { name: 'Следующий слайд' })).toBeInTheDocument();
+    expect(group('1 из 4')).toBeInTheDocument();
   });
 });

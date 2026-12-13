@@ -37,7 +37,7 @@ Without React, use the same CSS classes in HTML (see README.md).
 
 1. **Use components first.** Button, Link, NavLink, Tag/Tags, Card, Quote, BookPromo, FilterTabs, Sections/Section,
    Facts, Timeline, PostList, Subhead, SiteHeader, SiteFooter, Wrap; forms: Field, TextInput, Range, ColorField,
-   Dropzone; CodeBlock. Do not restyle them per page.
+   Dropzone; CodeBlock; Carousel. Do not restyle them per page.
 2. **Tokens only.** Colors: `var(--bg)`, `--surface`, `--text`, `--muted`, `--line`, `--line-strong`, `--accent`,
    `--accent-ink`, `--highlight`, `--focus`, `--danger` (errors only), `--success` (done, correct; text, icons,
    borders, fills) with `--success-ink` for text on a `--success` fill. Never hard-code hex colors or primitives (`--prim-*`).
@@ -66,7 +66,10 @@ Without React, use the same CSS classes in HTML (see README.md).
 12. **Sticky header** only when the page needs it: `SiteHeader sticky` (`.site-header-sticky`). Anchors and focus stop
    below it by themselves where `:has()` works; for a header taller than two rows, set `scroll-padding-top` on `<html>`
    in the project.
-13. **Exceptions stay in the project.** If a design needs a value the system does not have, put it in the project's
+13. **Carousel** only for content that works as a sequence (projects, quotes, screenshots); a list or `.grid` is
+   better when everything should be seen. Use `Carousel` with a short `label`; one child per slide (Card fits).
+   `autoplay` only when asked: it stays off by default and never starts with reduced motion.
+14. **Exceptions stay in the project.** If a design needs a value the system does not have, put it in the project's
    own CSS with a comment, and tell Konstantin. Do not edit the package for one project.
 
 ## Links
